@@ -43,7 +43,7 @@ TimescaleDB package for Rocky/RHEL 10 and PostgreSQL 16 is not available in conf
 
 ### Шаг 1. Проверить сервисы
 
-**Зачем это делаем:** проверяем, что Zabbix сейчас действительно использует PostgreSQL и работает стабильно до изменения storage layer.
+проверяем, что Zabbix сейчас действительно использует PostgreSQL и работает стабильно до изменения storage layer.
 
 
 На `zbx-server`:
@@ -64,7 +64,7 @@ grep -E '^(DBHost|DBName|DBUser|DBPassword)=' /etc/zabbix/zabbix_server.conf
 
 ### Шаг 2. Проверить версию PostgreSQL
 
-**Зачем это делаем:** фиксируем major-версию PostgreSQL и активный конфиг, потому что пакет TimescaleDB должен точно соответствовать этой версии.
+фиксируем major-версию PostgreSQL и активный конфиг, потому что пакет TimescaleDB должен точно соответствовать этой версии.
 
 
 На `zbx-server`:
@@ -85,7 +85,7 @@ shared_preload_libraries before:
 
 ### Шаг 3. Проверить доступность TimescaleDB-пакетов
 
-**Зачем это делаем:** заранее выясняем, доступен ли совместимый TimescaleDB-пакет; без него нельзя безопасно продолжать лабораторную на Rocky Linux 10.
+заранее выясняем, доступен ли совместимый TimescaleDB-пакет; без него нельзя безопасно продолжать лабораторную на Rocky Linux 10.
 
 
 На `zbx-server`:
@@ -114,7 +114,7 @@ dnf repolist
 
 ### Шаг 4. Установить пакет
 
-**Зачем это делаем:** устанавливаем расширение, которое добавит поддержку hypertables и оптимизацию хранения history/trends для Zabbix.
+устанавливаем расширение, которое добавит поддержку hypertables и оптимизацию хранения history/trends для Zabbix.
 
 
 Вариант 1:
@@ -143,7 +143,7 @@ rpm -qa | grep -i timescale
 
 ### Шаг 5. Сделать backup PostgreSQL config
 
-**Зачем это делаем:** создаем точку отката перед изменением системного конфига; это позволяет быстро вернуть рабочее состояние при ошибке.
+создаем точку отката перед изменением системного конфига; это позволяет быстро вернуть рабочее состояние при ошибке.
 
 
 На `zbx-server`:
@@ -156,7 +156,7 @@ cp "$PG_CONF" "${PG_CONF}.bak.before_timescaledb.$(date +%Y%m%d_%H%M%S)"
 
 ### Шаг 6. Добавить TimescaleDB в preload
 
-**Зачем это делаем:** подключаем библиотеку TimescaleDB на уровне PostgreSQL startup; без preload расширение не сможет работать корректно.
+подключаем библиотеку TimescaleDB на уровне PostgreSQL startup; без preload расширение не сможет работать корректно.
 
 
 Открыть:
@@ -185,7 +185,7 @@ grep '^shared_preload_libraries' "$PG_CONF"
 
 ### Шаг 7. Перезапустить PostgreSQL
 
-**Зачем это делаем:** применяем изменение preload и сразу проверяем, что PostgreSQL стартует с новой библиотекой.
+применяем изменение preload и сразу проверяем, что PostgreSQL стартует с новой библиотекой.
 
 
 ```bash
@@ -211,7 +211,7 @@ systemctl restart postgresql
 
 ### Шаг 8. Сделать dump
 
-**Зачем это делаем:** создаем резервную копию данных Zabbix перед изменением схемы БД; это обязательная защита от неудачного schema migration.
+создаем резервную копию данных Zabbix перед изменением схемы БД; это обязательная защита от неудачного schema migration.
 
 
 На `zbx-server`:
@@ -229,7 +229,7 @@ ls -lh /var/tmp/zabbix-backup/zabbix_before_timescaledb.dump
 
 ### Шаг 9. Остановить Zabbix Server
 
-**Зачем это делаем:** останавливаем Zabbix Server, чтобы он не писал history/trends во время изменения схемы PostgreSQL.
+останавливаем Zabbix Server, чтобы он не писал history/trends во время изменения схемы PostgreSQL.
 
 
 ```bash
@@ -246,7 +246,7 @@ systemctl status zabbix-server --no-pager || true
 
 ### Шаг 10. Создать extension
 
-**Зачем это делаем:** создаем TimescaleDB extension внутри базы Zabbix; установка RPM сама по себе еще не включает расширение в конкретной БД.
+создаем TimescaleDB extension внутри базы Zabbix; установка RPM сама по себе еще не включает расширение в конкретной БД.
 
 
 ```bash
@@ -266,7 +266,7 @@ PGPASSWORD='zabbix_lab_2026' psql -h 127.0.0.1 -U zabbix -d zabbix -c "SELECT ex
 
 ### Шаг 11. Найти schema.sql Zabbix для TimescaleDB
 
-**Зачем это делаем:** применяем Zabbix-specific TimescaleDB schema и проверяем, что таблицы history/trends были переведены в hypertables.
+применяем Zabbix-specific TimescaleDB schema и проверяем, что таблицы history/trends были переведены в hypertables.
 
 
 ```bash
@@ -287,7 +287,7 @@ rpm -ql zabbix-sql-scripts | grep -i timescale
 
 ### Шаг 12. Применить schema.sql
 
-**Зачем это делаем:** находим официальный SQL-скрипт Zabbix для перевода history/trends таблиц в hypertables.
+находим официальный SQL-скрипт Zabbix для перевода history/trends таблиц в hypertables.
 
 
 ```bash
@@ -312,7 +312,7 @@ PGPASSWORD='zabbix_lab_2026' psql -h 127.0.0.1 -U zabbix -d zabbix -c "SELECT co
 
 ### Шаг 13. Запустить Zabbix Server
 
-**Зачем это делаем:** возвращаем Zabbix Server в работу после изменения БД и проверяем, что он совместим с новой схемой.
+возвращаем Zabbix Server в работу после изменения БД и проверяем, что он совместим с новой схемой.
 
 
 ```bash
@@ -329,7 +329,7 @@ tail -n 100 /var/log/zabbix/zabbix_server.log
 
 ### Шаг 14. Проверить frontend
 
-**Зачем это делаем:** убеждаемся, что web-интерфейс и PHP-конфигурация продолжают работать после изменения backend storage.
+убеждаемся, что web-интерфейс и PHP-конфигурация продолжают работать после изменения backend storage.
 
 
 Открыть:
@@ -346,7 +346,7 @@ http://192.168.56.10/zabbix
 
 ### Шаг 15. Проверить новые данные
 
-**Зачем это делаем:** проверяем, что после включения TimescaleDB Zabbix продолжает записывать и показывать свежие метрики.
+проверяем, что после включения TimescaleDB Zabbix продолжает записывать и показывать свежие метрики.
 
 
 В UI открыть:

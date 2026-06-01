@@ -42,7 +42,7 @@
 
 ### Шаг 1. Создать каталог
 
-**Зачем это делаем:** создаем отдельное рабочее место для ключей, CSR, сертификатов и extension-файлов, чтобы не смешивать PKI с системными каталогами.
+создаем отдельное рабочее место для ключей, CSR, сертификатов и extension-файлов, чтобы не смешивать PKI с системными каталогами.
 
 
 На `zbx-server`:
@@ -54,7 +54,7 @@ cd ~/zabbix-pki
 
 ### Шаг 2. Создать Root CA
 
-**Зачем это делаем:** создаем корневой центр сертификации лаборатории, которым будут подписаны frontend, server и proxy сертификаты.
+создаем корневой центр сертификации лаборатории, которым будут подписаны frontend, server и proxy сертификаты.
 
 
 ```bash
@@ -72,7 +72,7 @@ openssl x509 -in rootCA.crt -noout -subject -issuer -dates
 
 ### Шаг 3. Создать сертификат frontend/server
 
-**Зачем это делаем:** выпускаем сертификат для HTTPS frontend и server-side TLS, чтобы клиенты могли проверить имя `zbx-server.lab.local` и IP `192.168.56.10`.
+выпускаем сертификат для HTTPS frontend и server-side TLS, чтобы клиенты могли проверить имя `zbx-server.lab.local` и IP `192.168.56.10`.
 
 
 ```bash
@@ -94,7 +94,7 @@ openssl x509 -in server.crt -noout -subject -issuer -dates -ext subjectAltName
 
 ### Шаг 4. Создать сертификат proxy
 
-**Зачем это делаем:** выпускаем отдельный сертификат proxy для mutual TLS между proxy и server.
+выпускаем отдельный сертификат proxy для mutual TLS между proxy и server.
 
 
 ```bash
@@ -118,7 +118,7 @@ openssl x509 -in proxy.crt -noout -subject -issuer -dates -ext subjectAltName
 
 ### Шаг 5. Установить файлы на server
 
-**Зачем это делаем:** раскладываем server-сертификаты в системный каталог с правами, подходящими для Apache и Zabbix Server.
+раскладываем server-сертификаты в системный каталог с правами, подходящими для Apache и Zabbix Server.
 
 
 На `zbx-server`:
@@ -136,7 +136,7 @@ ls -l /etc/zabbix/ssl
 
 ### Шаг 6. Скопировать proxy certs на `zbx-proxy`
 
-**Зачем это делаем:** передаем proxy его сертификат, ключ и CA, чтобы он мог установить доверенное TLS-соединение с server.
+передаем proxy его сертификат, ключ и CA, чтобы он мог установить доверенное TLS-соединение с server.
 
 
 С `zbx-server`:
@@ -162,7 +162,7 @@ ls -l /etc/zabbix/ssl
 
 ### Шаг 7. Настроить Apache SSL
 
-**Зачем это делаем:** включаем HTTPS virtual host в Apache, чтобы frontend был доступен по защищенному каналу.
+включаем HTTPS virtual host в Apache, чтобы frontend был доступен по защищенному каналу.
 
 
 На `zbx-server`:
@@ -186,7 +186,7 @@ grep -E 'SSLCertificate|ServerName' /etc/httpd/conf.d/zabbix-ssl.conf
 
 ### Шаг 8. Открыть firewall и перезапустить Apache
 
-**Зачем это делаем:** разрешаем сетевой трафик, который нужен компоненту лабораторной; закрытый firewall часто выглядит как ошибка приложения.
+разрешаем сетевой трафик, который нужен компоненту лабораторной; закрытый firewall часто выглядит как ошибка приложения.
 
 
 ```bash
@@ -199,7 +199,7 @@ systemctl status httpd --no-pager
 
 ### Шаг 9. Проверить HTTPS
 
-**Зачем это делаем:** проверяем TLS не только браузером, но и CLI: цепочку доверия, SAN, срок действия и HTTP-ответ.
+проверяем TLS не только браузером, но и CLI: цепочку доверия, SAN, срок действия и HTTP-ответ.
 
 
 На `zbx-server`:
@@ -227,7 +227,7 @@ https://zbx-server.lab.local/zabbix
 
 ### Шаг 10. Настроить Zabbix Server TLS
 
-**Зачем это делаем:** указываем Zabbix Server, какие CA, certificate и private key использовать для TLS-соединений с proxy.
+указываем Zabbix Server, какие CA, certificate и private key использовать для TLS-соединений с proxy.
 
 
 На `zbx-server` открыть:
@@ -248,7 +248,7 @@ TLSKeyFile=/etc/zabbix/ssl/server.key
 
 ### Шаг 11. Настроить Zabbix Proxy TLS
 
-**Зачем это делаем:** указываем Zabbix Proxy, каким сертификатом представляться server и какой CA использовать для проверки server certificate.
+указываем Zabbix Proxy, каким сертификатом представляться server и какой CA использовать для проверки server certificate.
 
 
 На `zbx-proxy` открыть:
@@ -280,7 +280,7 @@ TLSServerCertSubject=zbx-server.lab.local
 
 ### Шаг 12. Настроить proxy encryption в UI
 
-**Зачем это делаем:** согласуем настройки шифрования в UI с конфигами server/proxy; Zabbix проверяет TLS policy на уровне объекта proxy.
+согласуем настройки шифрования в UI с конфигами server/proxy; Zabbix проверяет TLS policy на уровне объекта proxy.
 
 
 В Zabbix UI открыть:
@@ -310,7 +310,7 @@ Update
 
 ### Шаг 13. Перезапустить server и proxy
 
-**Зачем это делаем:** применяем TLS-настройки и проверяем, что после перезапуска proxy снова выходит на связь.
+применяем TLS-настройки и проверяем, что после перезапуска proxy снова выходит на связь.
 
 
 На `zbx-server`:
