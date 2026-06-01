@@ -4,3 +4,5 @@
 !.gitignore
 !lab_repo/
 !lab_repo/**
+lab_repo/**/__pycache__/
+lab_repo/**/*.py[cod]

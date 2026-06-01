@@ -498,6 +498,91 @@ cat /var/tmp/zabbix_audit_sample.json
 - внутри JSON-ответ Zabbix API;
 - есть последние audit records или понятная ошибка прав.
 
+### Шаг 17. Запустить учебный SIEM receiver
+
+Выполнять на `zbx-server` или на отдельной машине, доступной по сети с узла, где запускается export.
+
+Скопировать Python-скрипт:
+
+```bash
+cp files/mock_siem_receiver.py /usr/local/bin/mock_siem_receiver.py
+chmod 0755 /usr/local/bin/mock_siem_receiver.py
+```
+
+Если вы не в каталоге лабораторной:
+
+```bash
+cp lab_repo/labs/02-2-rbac-api-siem/files/mock_siem_receiver.py /usr/local/bin/mock_siem_receiver.py
+chmod 0755 /usr/local/bin/mock_siem_receiver.py
+```
+
+Запустить receiver:
+
+```bash
+/usr/local/bin/mock_siem_receiver.py --host 0.0.0.0 --port 8088 --output /var/tmp/mock_siem_events.ndjson
+```
+
+Проверить в другом терминале:
+
+```bash
+curl -sS http://127.0.0.1:8088/health
+```
+
+Ожидаемый ответ:
+
+```json
+{
+  "status": "ok",
+  "service": "mock-siem"
+}
+```
+
+Если receiver запущен на другой ВМ:
+
+```bash
+curl -sS http://<IP_SIEM>:8088/health
+```
+
+Если включен firewall:
+
+```bash
+firewall-cmd --add-port=8088/tcp --permanent
+firewall-cmd --reload
+```
+
+### Шаг 18. Передать audit JSON в SIEM receiver
+
+Отправить файл, созданный на шаге 16:
+
+```bash
+curl -sS -X POST \
+  -H 'Content-Type: application/json' \
+  --data-binary @/var/tmp/zabbix_audit_sample.json \
+  http://127.0.0.1:8088/events
+```
+
+Если receiver на другой ВМ:
+
+```bash
+curl -sS -X POST \
+  -H 'Content-Type: application/json' \
+  --data-binary @/var/tmp/zabbix_audit_sample.json \
+  http://<IP_SIEM>:8088/events
+```
+
+Проверить принятые события:
+
+```bash
+curl -sS http://127.0.0.1:8088/events
+tail -n 5 /var/tmp/mock_siem_events.ndjson
+```
+
+Ожидаемый результат:
+
+- POST возвращает `status: accepted`;
+- в `/var/tmp/mock_siem_events.ndjson` появилась строка с payload из Zabbix API;
+- endpoint `/events` показывает последние принятые события.
+
 ## Итоговый отчет
 
 ```text
@@ -508,6 +593,8 @@ API token owner:
 API methods tested:
 Audit test event:
 SIEM export path:
+SIEM receiver URL:
+SIEM receiver output:
 Errors:
 Conclusion:
 ```

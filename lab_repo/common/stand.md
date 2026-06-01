@@ -10,41 +10,19 @@
 
 ## Как заменить IP под выданный стенд
 
-Перед началом лабораторных работ заполните свою карту адресов:
+Основной файл со списком настроек:
 
 ```text
-zbx-server:
-zbx-proxy:
-srv1:
-srv2:
-snmp-emul:
+lab_repo/common/stand_settings.md
 ```
 
-Затем замените учебные адреса во всех инструкциях:
+Карта замены:
 
 - `192.168.56.10` заменить на IP вашей ВМ `zbx-server`;
 - `192.168.56.20` заменить на IP вашей ВМ `zbx-proxy`;
 - `192.168.56.31` заменить на IP вашей ВМ `srv1`;
 - `192.168.56.32` заменить на IP вашей ВМ `srv2`;
 - `192.168.56.40` заменить на IP вашей ВМ `snmp-emul`.
-
-Где обязательно менять:
-
-- команды подключения: `ssh`, `ping`, `nc`, `curl`, `scp`;
-- команды SNMP: `snmpwalk`, `snmpget`, `snmptrap`;
-- Zabbix UI: поля `IP address` у Agent interface и SNMP interface;
-- Zabbix UI: URL frontend, если вводится вручную;
-- proxy config: `Server=<IP_ZBX_SERVER>`;
-- TLS SAN: `IP:<IP_ZBX_SERVER>` и `IP:<IP_ZBX_PROXY>` в extension-файлах сертификатов;
-- helper-скрипты: аргументы запуска или переменные окружения, описанные в лабораторных.
-
-Если в вашем стенде используются DNS-имена вместо IP, сначала проверьте резолвинг:
-
-```bash
-getent hosts zbx-server zbx-proxy srv1 srv2 snmp-emul
-```
-
-Если команда не возвращает правильные адреса, используйте IP напрямую или исправьте `/etc/hosts` на всех ВМ.
 
 ## Роли
 
@@ -87,11 +65,17 @@ getent hosts zbx-server zbx-proxy srv1 srv2 snmp-emul
 
 ## Базовые учетные данные
 
-Используются только в изолированном учебном стенде.
+Сводный файл:
+
+```text
+lab_repo/common/credentials.md
+```
 
 - Zabbix UI URL: `http://192.168.56.10/zabbix`
 - Zabbix admin login: `Admin`
 - Zabbix initial password: `zabbix`
+- SSH login: `root`
+- SSH password: `password`
 - PostgreSQL DB: `zabbix`
 - PostgreSQL user: `zabbix`
 - PostgreSQL password: `zabbix_lab_2026`
@@ -107,11 +91,11 @@ getent hosts zbx-server zbx-proxy srv1 srv2 snmp-emul
 Выполнить на рабочей станции:
 
 ```bash
-ssh rocky@192.168.56.10 hostname
-ssh rocky@192.168.56.20 hostname
-ssh rocky@192.168.56.31 hostname
-ssh rocky@192.168.56.32 hostname
-ssh rocky@192.168.56.40 hostname
+ssh root@192.168.56.10 hostname
+ssh root@192.168.56.20 hostname
+ssh root@192.168.56.31 hostname
+ssh root@192.168.56.32 hostname
+ssh root@192.168.56.40 hostname
 ```
 
 Ожидаемый результат:

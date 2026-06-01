@@ -7,6 +7,8 @@
 ## Структура
 
 - `common/stand.md` - общая схема стенда, адреса, учетные данные и правила выполнения.
+- `common/stand_settings.md` - где менять IP, proxy, agent, SNMP и trap-настройки под выданный стенд.
+- `common/credentials.md` - сводный файл логинов, паролей, SNMP credentials и API-переменных.
 - `common/mib_reference.md` - справочник по MIB/OID для стенда и 10 часто встречающихся вендоров.
 - `labs/01-1-proxy-performance/README.md` - настройка Zabbix Proxy, перевод hosts через proxy, расчет нагрузки.
 - `labs/01-2-timescaledb/README.md` - включение TimescaleDB для Zabbix Server.
@@ -29,32 +31,12 @@
 
 Перед началом лабораторных работ стенд должен быть подготовлен baseline-playbook-ами из каталога `ansible`.
 
-## Обязательная замена IP под выданный стенд
+## Перед выполнением
 
-Перед выполнением лабораторных работ слушатель должен заменить все учебные IP-адреса на адреса из своего выданного стенда.
-
-Учебные адреса в инструкциях:
-
-- `192.168.56.10` - `zbx-server`;
-- `192.168.56.20` - `zbx-proxy`;
-- `192.168.56.31` - `srv1`;
-- `192.168.56.32` - `srv2`;
-- `192.168.56.40` - `snmp-emul`.
-
-Что нужно заменить:
-
-- в `common/stand.md` - таблицу ролей, адреса, URL frontend и команды проверки готовности;
-- в каждом `labs/*/README.md` - блок `Исходные данные`, все команды `ping`, `nc`, `ssh`, `curl`, `snmpwalk`, `snmpget`, `snmptrap`, `scp`, а также все UI-поля с IP;
-- в `labs/01-1-proxy-performance/files/zabbix_proxy.conf.lab.example` - параметр `Server=`;
-- в `labs/01-1-proxy-performance/files/check_proxy_lab.sh` - адреса можно не редактировать, если запускать скрипт с аргументами: `./check_proxy_lab.sh <IP_ZBX_SERVER> <IP_SRV1> <IP_SRV2>`;
-- в `labs/01-1-proxy-performance/files/api_count_items.sh` - переменную окружения `ZABBIX_URL`;
-- в `labs/02-1-tls/README.md` - IP в `subjectAltName` для `server.ext` и `proxy.ext`, а также адрес в команде `scp`;
-- в `labs/02-1-tls/files/zabbix-ssl.conf` - `ServerName`, если в вашем стенде используется другое DNS-имя;
-- в `labs/02-2-rbac-api-siem/files/export_audit_sample.sh` - `ZABBIX_URL` при запуске;
-- в `labs/03-1-snmpv3-lld/files/snmpv3_commands.md` - IP SNMP-эмулятора;
-- в `labs/03-2-trap-pipeline/files/send_test_traps.sh` - адрес trap receiver можно передать первым аргументом: `./send_test_traps.sh <IP_ZBX_PROXY> public all`.
-
-Важно: если в команде указан IP, его нельзя оставлять учебным, если преподаватель выдал другой адрес. Иначе проверка может пройти на чужом узле, не пройти из-за маршрутизации или создать host/interface с неправильным адресом в Zabbix.
+- Получить у преподавателя IP для `zbx-server`, `zbx-proxy`, `srv1`, `srv2`, `snmp-emul`.
+- Открыть `common/stand_settings.md`.
+- Заменить адреса и параметры в указанных файлах/полях.
+- Проверить, что hosts в Zabbix смотрят на proxy, agent разрешает proxy, SNMP доступен с proxy, traps приходят на proxy.
 
 ## Важная граница
 

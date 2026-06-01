@@ -343,24 +343,19 @@ snmpget -v3 -l authPriv -u zbxsnmp -a SHA -A 'AuthPass123!' -x AES -X 'PrivPass1
 
 ### 1. Cisco
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Cisco enterprise root, PEN `9` | `1.3.6.1.4.1.9` | vendor tree |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `ENTITY-MIB::entPhysicalTable` | `1.3.6.1.2.1.47.1.1.1.1` | inventory |
+| `CISCO-PROCESS-MIB` | `1.3.6.1.4.1.9.9.109` | CPU |
+| `CISCO-MEMORY-POOL-MIB` | `1.3.6.1.4.1.9.9.48` | memory pools |
+| `CISCO-ENVMON-MIB` | `1.3.6.1.4.1.9.9.13` | temperature, fan, power |
+| `CISCO-ENTITY-SENSOR-MIB` | `1.3.6.1.4.1.9.9.91` | sensors |
+| `CISCO-CONFIG-MAN-MIB` | `1.3.6.1.4.1.9.9.43` | config changes |
 
-```text
-Cisco PEN: 9
-Base OID: 1.3.6.1.4.1.9
-```
-
-Типовые MIB:
-
-- `CISCO-PROCESS-MIB` - CPU;
-- `CISCO-MEMORY-POOL-MIB` - memory pools;
-- `CISCO-ENVMON-MIB` - temperature, fans, power supply;
-- `CISCO-ENTITY-SENSOR-MIB` - sensors;
-- `ENTITY-MIB` - inventory;
-- `IF-MIB` - interfaces;
-- `CISCO-CONFIG-MAN-MIB` - config changes.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -369,35 +364,19 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.47.1.1.1.1.2
 snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.9
 ```
 
-Частые метрики:
-
-- interface traffic/errors/status;
-- CPU 5 min;
-- memory used/free;
-- temperature;
-- fan/power supply state;
-- inventory serial/model;
-- configuration change events.
-
 ### 2. Juniper
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Juniper enterprise root, PEN `2636` | `1.3.6.1.4.1.2636` | vendor tree |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `ENTITY-MIB::entPhysicalTable` | `1.3.6.1.2.1.47.1.1.1.1` | inventory |
+| `JUNIPER-MIB` | `1.3.6.1.4.1.2636` | Juniper objects |
+| Juniper chassis/status tree | `1.3.6.1.4.1.2636.3.1` | chassis, operating values |
+| Juniper alarm tree | `1.3.6.1.4.1.2636.3.4` | alarms |
 
-```text
-Juniper PEN: 2636
-Base OID: 1.3.6.1.4.1.2636
-```
-
-Типовые MIB:
-
-- `JUNIPER-MIB`;
-- `JUNIPER-CHASSIS-DEFINES-MIB`;
-- `JUNIPER-ALARM-MIB`;
-- `JUNIPER-VIRTUALCHASSIS-MIB`;
-- `IF-MIB`;
-- `ENTITY-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -406,35 +385,19 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.2.2.1.2
 snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.47
 ```
 
-Частые метрики:
-
-- interface traffic/errors/status;
-- chassis alarms;
-- routing engine CPU/memory;
-- temperature;
-- fan/power supply;
-- FPC/PIC/MIC inventory.
-
 ### 3. Huawei
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Huawei enterprise root, PEN `2011` | `1.3.6.1.4.1.2011` | vendor tree |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `ENTITY-MIB::entPhysicalTable` | `1.3.6.1.2.1.47.1.1.1.1` | inventory |
+| `HUAWEI-MIB` | `1.3.6.1.4.1.2011` | Huawei objects |
+| Huawei management tree | `1.3.6.1.4.1.2011.5` | device-specific management |
+| Huawei products tree | `1.3.6.1.4.1.2011.2` | product/model branches |
 
-```text
-Huawei PEN: 2011
-Base OID: 1.3.6.1.4.1.2011
-```
-
-Типовые MIB:
-
-- `HUAWEI-MIB`;
-- `HUAWEI-ENTITY-EXTENT-MIB`;
-- `HUAWEI-CPU-MIB`;
-- `HUAWEI-MEMORY-MIB`;
-- `HUAWEI-IFM-MIB`;
-- `IF-MIB`;
-- `ENTITY-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -443,37 +406,19 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.2.2.1.2
 snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.47
 ```
 
-Частые метрики:
-
-- interface traffic/errors/status;
-- CPU;
-- memory;
-- board state;
-- optical modules;
-- alarms;
-- power/fan/temperature.
-
 ### 4. HPE / Aruba
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| HPE/HP enterprise root, PEN `11` | `1.3.6.1.4.1.11` | HPE/HP vendor tree |
+| Aruba enterprise root, PEN `14823` | `1.3.6.1.4.1.14823` | Aruba vendor tree |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `ENTITY-MIB::entPhysicalTable` | `1.3.6.1.2.1.47.1.1.1.1` | inventory |
+| `LLDP-MIB` | `1.0.8802.1.1.2` | LLDP topology |
+| HPE/HP network tree | `1.3.6.1.4.1.11.2.14.11` | switch-specific objects |
 
-```text
-HPE/HP PEN: 11
-Aruba PEN: 14823
-HPE Base OID: 1.3.6.1.4.1.11
-Aruba Base OID: 1.3.6.1.4.1.14823
-```
-
-Типовые MIB:
-
-- `HP-ICF-*`;
-- `ARUBA-*`;
-- `WLSX-*`;
-- `IF-MIB`;
-- `ENTITY-MIB`;
-- `LLDP-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -482,32 +427,18 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.14823
 snmpwalk <snmp_options> <ip> 1.0.8802.1.1.2
 ```
 
-Частые метрики:
-
-- switch ports;
-- PoE state and power;
-- LLDP neighbors;
-- wireless controller/AP metrics;
-- CPU/memory;
-- fan/power/temperature.
-
 ### 5. MikroTik
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| MikroTik enterprise root, PEN `14988` | `1.3.6.1.4.1.14988` | vendor tree |
+| `MIKROTIK-MIB` | `1.3.6.1.4.1.14988` | RouterOS objects |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `HOST-RESOURCES-MIB` | `1.3.6.1.2.1.25` | CPU/storage style resources |
+| `IP-MIB` | `1.3.6.1.2.1.4` | IP objects |
 
-```text
-MikroTik PEN: 14988
-Base OID: 1.3.6.1.4.1.14988
-```
-
-Типовые MIB:
-
-- `MIKROTIK-MIB`;
-- `IF-MIB`;
-- `HOST-RESOURCES-MIB`;
-- `IP-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -516,37 +447,17 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.2.2.1.2
 snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.25
 ```
 
-Частые метрики:
-
-- interface traffic/errors/status;
-- CPU load;
-- memory;
-- disk/storage;
-- wireless registration table;
-- temperature/voltage where supported.
-
-Особенность MikroTik:
-
-- на RouterOS удобно смотреть OID через CLI команду `/interface print oid`;
-- для некоторых объектов проще использовать стандартные MIB, чем vendor MIB.
-
 ### 6. Ubiquiti
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Ubiquiti enterprise root, PEN `41112` | `1.3.6.1.4.1.41112` | vendor tree |
+| `UBNT-MIB` | `1.3.6.1.4.1.41112` | Ubiquiti objects |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `HOST-RESOURCES-MIB` | `1.3.6.1.2.1.25` | CPU/storage style resources |
 
-```text
-Ubiquiti PEN: 41112
-Base OID: 1.3.6.1.4.1.41112
-```
-
-Типовые MIB:
-
-- `UBNT-MIB`;
-- `UBNT-UniFi-MIB`;
-- `IF-MIB`;
-- `HOST-RESOURCES-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -554,32 +465,18 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.41112
 snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.2.2.1.2
 ```
 
-Частые метрики:
-
-- interface traffic;
-- radio/AP status;
-- wireless client count;
-- signal level;
-- CPU/memory;
-- device temperature where supported.
-
 ### 7. Fortinet
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Fortinet enterprise root, PEN `12356` | `1.3.6.1.4.1.12356` | vendor tree |
+| FortiGate tree | `1.3.6.1.4.1.12356.101` | FortiGate objects |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `FORTINET-CORE-MIB` | `1.3.6.1.4.1.12356` | Fortinet common objects |
+| `FORTINET-FORTIGATE-MIB` | `1.3.6.1.4.1.12356.101` | firewall metrics |
 
-```text
-Fortinet PEN: 12356
-Base OID: 1.3.6.1.4.1.12356
-```
-
-Типовые MIB:
-
-- `FORTINET-CORE-MIB`;
-- `FORTINET-FORTIGATE-MIB`;
-- `FORTINET-FORTIMANAGER-FORTIANALYZER-MIB`;
-- `IF-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -587,34 +484,18 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.12356
 snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.2.2.1.2
 ```
 
-Частые метрики:
-
-- CPU;
-- memory;
-- sessions;
-- interface traffic;
-- HA state;
-- VPN tunnel state;
-- policy/session counters;
-- security events via traps.
-
 ### 8. Palo Alto Networks
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Palo Alto Networks enterprise root, PEN `25461` | `1.3.6.1.4.1.25461` | vendor tree |
+| PAN product/common tree | `1.3.6.1.4.1.25461.2` | PAN-OS objects |
+| `IF-MIB::ifTable` | `1.3.6.1.2.1.2.2` | interfaces |
+| `IF-MIB::ifXTable` | `1.3.6.1.2.1.31.1.1.1` | 64-bit interface counters |
+| `PAN-COMMON-MIB` | `1.3.6.1.4.1.25461` | common metrics |
+| `PAN-TRAPS` | `1.3.6.1.4.1.25461` | trap definitions |
 
-```text
-Palo Alto Networks PEN: 25461
-Base OID: 1.3.6.1.4.1.25461
-```
-
-Типовые MIB:
-
-- `PAN-COMMON-MIB`;
-- `PAN-PRODUCT-MIB`;
-- `PAN-TRAPS`;
-- `IF-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -622,33 +503,17 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.25461
 snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.2.2.1.2
 ```
 
-Частые метрики:
-
-- dataplane CPU;
-- management CPU;
-- memory;
-- sessions;
-- global protect/VPN;
-- HA;
-- interface counters;
-- traps for system, threat and HA events.
-
 ### 9. Schneider Electric / APC
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| APC enterprise root, PEN `318` | `1.3.6.1.4.1.318` | vendor tree |
+| `PowerNet-MIB` | `1.3.6.1.4.1.318` | APC-specific UPS/PDU |
+| `UPS-MIB` | `1.3.6.1.2.1.33` | standard UPS |
+| `ENTITY-MIB::entPhysicalTable` | `1.3.6.1.2.1.47.1.1.1.1` | inventory |
+| `SNMPv2-MIB::system` | `1.3.6.1.2.1.1` | identity |
 
-```text
-APC PEN: 318
-Base OID: 1.3.6.1.4.1.318
-```
-
-Типовые MIB:
-
-- `PowerNet-MIB`;
-- `UPS-MIB`;
-- `ENTITY-MIB` where supported.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -656,33 +521,17 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.33
 snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.318
 ```
 
-Частые метрики:
-
-- battery charge;
-- runtime remaining;
-- battery status;
-- input voltage;
-- output load;
-- temperature;
-- UPS alarms;
-- on battery / power restored traps.
-
 ### 10. Eaton
 
-Enterprise:
+| MIB/ветка | Numeric OID | Использование |
+| --- | --- | --- |
+| Eaton enterprise root, PEN `534` | `1.3.6.1.4.1.534` | vendor tree |
+| `EATON-OIDS` | `1.3.6.1.4.1.534` | Eaton-specific UPS/PDU |
+| `XUPS-MIB` | `1.3.6.1.4.1.534` | extended UPS objects |
+| `UPS-MIB` | `1.3.6.1.2.1.33` | standard UPS |
+| `SNMPv2-MIB::system` | `1.3.6.1.2.1.1` | identity |
 
-```text
-Eaton PEN: 534
-Base OID: 1.3.6.1.4.1.534
-```
-
-Типовые MIB:
-
-- `EATON-OIDS`;
-- `XUPS-MIB`;
-- `UPS-MIB`.
-
-Что проверять первым:
+Первичная проверка:
 
 ```bash
 snmpget <snmp_options> <ip> 1.3.6.1.2.1.1.2.0
@@ -690,31 +539,22 @@ snmpwalk <snmp_options> <ip> 1.3.6.1.2.1.33
 snmpwalk <snmp_options> <ip> 1.3.6.1.4.1.534
 ```
 
-Частые метрики:
-
-- battery charge;
-- battery status;
-- runtime remaining;
-- input/output voltage;
-- output load;
-- bypass state;
-- environmental probes;
-- UPS alarms/traps.
-
 ## 8. Дополнительные вендоры, которые часто встречаются
 
 Если нужно расширить справочник, следующими обычно добавляют:
 
-- Dell: enterprise tree для серверов, iDRAC, storage;
-- Lenovo: servers and XClarity;
-- Arista: switching;
-- Extreme Networks: switching;
-- Brocade / Broadcom: SAN;
-- F5: load balancers;
-- Check Point: firewalls;
-- Vertiv/Liebert: UPS and cooling;
-- Raritan: PDU;
-- Delta: UPS and power systems.
+| Вендор | PEN | Enterprise root |
+| --- | --- | --- |
+| Dell | `674` | `1.3.6.1.4.1.674` |
+| Lenovo | `19046` | `1.3.6.1.4.1.19046` |
+| Arista | `30065` | `1.3.6.1.4.1.30065` |
+| Extreme Networks | `1916` | `1.3.6.1.4.1.1916` |
+| Brocade / Broadcom | `1588` | `1.3.6.1.4.1.1588` |
+| F5 | `3375` | `1.3.6.1.4.1.3375` |
+| Check Point | `2620` | `1.3.6.1.4.1.2620` |
+| Vertiv/Liebert | `476` | `1.3.6.1.4.1.476` |
+| Raritan | `13742` | `1.3.6.1.4.1.13742` |
+| Delta | `2254` | `1.3.6.1.4.1.2254` |
 
 ## 9. Универсальный порядок первичного разбора нового устройства
 

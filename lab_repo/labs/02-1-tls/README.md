@@ -142,7 +142,7 @@ ls -l /etc/zabbix/ssl
 С `zbx-server`:
 
 ```bash
-scp ~/zabbix-pki/rootCA.crt ~/zabbix-pki/proxy.crt ~/zabbix-pki/proxy.key rocky@192.168.56.20:/tmp/
+scp ~/zabbix-pki/rootCA.crt ~/zabbix-pki/proxy.crt ~/zabbix-pki/proxy.key root@192.168.56.20:/tmp/
 ```
 
 На `zbx-proxy`:
