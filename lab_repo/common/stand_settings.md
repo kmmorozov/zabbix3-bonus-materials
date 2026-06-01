@@ -69,10 +69,16 @@ ZABBIX_URL='http://<IP_ZBX_SERVER>/zabbix' ZABBIX_TOKEN='<TOKEN>' ./api_count_it
   - `server.ext`: `subjectAltName = DNS:zbx-server.lab.local,DNS:zbx-server,IP:<IP_ZBX_SERVER>`;
   - `proxy.ext`: `subjectAltName = DNS:zbx-proxy.lab.local,DNS:zbx-proxy,IP:<IP_ZBX_PROXY>`;
   - `scp ... root@<IP_ZBX_PROXY>:/tmp/`.
+  - для PSK-варианта проверить `Server=<IP_ZBX_SERVER>` в `/etc/zabbix/zabbix_proxy.conf`;
+  - для PSK-варианта в UI proxy указать `PSK identity=proxy-lab-01-psk` и PSK value из `/etc/zabbix/ssl/proxy-lab-01.psk`.
 
 - `labs/02-1-tls/files/zabbix-ssl.conf`
   - `ServerName zbx-server.lab.local`;
   - менять только если в стенде другое DNS-имя frontend.
+
+- `labs/02-1-tls/files/zabbix_proxy_psk.conf.lab.example`
+  - файл менять не нужно;
+  - значения копировать в `/etc/zabbix/zabbix_proxy.conf` на `zbx-proxy`, если используется PSK вместо сертификатов.
 
 ### Лабораторная 02-2, RBAC/API/SIEM
 
@@ -137,6 +143,14 @@ ZABBIX_URL='http://<IP_ZBX_SERVER>/zabbix' ZABBIX_TOKEN='<TOKEN>' ./export_audit
 Hostname=proxy-lab-01
 Server=<IP_ZBX_SERVER>
 ProxyMode=0
+```
+
+Для PSK server-proxy:
+
+```text
+TLSConnect=psk
+TLSPSKIdentity=proxy-lab-01-psk
+TLSPSKFile=/etc/zabbix/ssl/proxy-lab-01.psk
 ```
 
 Для trap pipeline:

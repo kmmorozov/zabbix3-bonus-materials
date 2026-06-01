@@ -1,0 +1,13 @@
+# Пример PSK-настроек для лабораторной 02-1.
+# Скопируйте эти значения в /etc/zabbix/zabbix_proxy.conf на zbx-proxy,
+# если используется PSK-вариант шифрования между server и proxy.
+
+# Active proxy подключается к Zabbix Server по TLS с pre-shared key.
+TLSConnect=psk
+
+# PSK identity должен точно совпадать со значением в Zabbix UI
+# у proxy-lab-01 на вкладке Encryption.
+TLSPSKIdentity=proxy-lab-01-psk
+
+# Файл должен содержать только hex-значение PSK: одна строка, без identity.
+TLSPSKFile=/etc/zabbix/ssl/proxy-lab-01.psk

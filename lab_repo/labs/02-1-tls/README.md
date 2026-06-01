@@ -14,6 +14,8 @@
 - Proxy cert path: `/etc/zabbix/ssl/proxy.crt`
 - Proxy key path: `/etc/zabbix/ssl/proxy.key`
 - CA cert path: `/etc/zabbix/ssl/rootCA.crt`
+- PSK identity: `proxy-lab-01-psk`
+- PSK file on proxy: `/etc/zabbix/ssl/proxy-lab-01.psk`
 
 ## Перед началом: где выполнять шаги
 
@@ -27,6 +29,7 @@
 - шаг 11 выполнять на `zbx-proxy`;
 - шаг 12 выполнять в Zabbix UI через frontend `zbx-server`;
 - шаг 13 выполнять на `zbx-server` и `zbx-proxy`.
+- шаги 14-18 выполнять только если вместо certificate-based TLS нужен вариант с PSK.
 
 Где менять IP и имена:
 
@@ -37,6 +40,7 @@
 - в команде `scp` заменить `192.168.56.20` на IP вашего `zbx-proxy`;
 - в URL проверки HTTPS заменить `zbx-server.lab.local`, если в вашем стенде другое имя;
 - в `files/zabbix-ssl.conf` заменить `ServerName`, если FQDN отличается от `zbx-server.lab.local`.
+- для PSK-варианта IP менять не нужно; нужно, чтобы `Server=<IP_ZBX_SERVER>` уже был правильно задан в `/etc/zabbix/zabbix_proxy.conf`.
 
 ## Часть 1. Создание учебной PKI
 
@@ -225,6 +229,8 @@ https://zbx-server.lab.local/zabbix
 
 ## Часть 4. TLS server-proxy
 
+Вариант в этой части использует сертификаты. Если нужно использовать pre-shared key вместо сертификатов между server и proxy, выполнить часть 5.
+
 ### Шаг 10. Настроить Zabbix Server TLS
 
 указываем Zabbix Server, какие CA, certificate и private key использовать для TLS-соединений с proxy.
@@ -335,6 +341,220 @@ tail -n 100 /var/log/zabbix/zabbix_proxy.log
 - нет ошибок `TLS handshake`;
 - нет ошибок `certificate verify failed`.
 
+## Часть 5. Альтернативный вариант: PSK server-proxy
+
+Этот вариант использовать вместо шагов 10-13 с certificate-based TLS для канала `zbx-server <-> zbx-proxy`.
+
+Для active proxy PSK хранится:
+
+- на `zbx-proxy` в файле `/etc/zabbix/ssl/proxy-lab-01.psk`;
+- в Zabbix UI у объекта proxy `proxy-lab-01`, вкладка encryption.
+
+В `zabbix_server.conf` PSK-файл для active proxy не добавляется.
+
+### Шаг 14. Сгенерировать PSK на `zbx-proxy`
+
+PSK должен быть случайной hex-строкой. В примере генерируется 256-bit ключ.
+
+На `zbx-proxy`:
+
+```bash
+install -o root -g zabbix -m 0750 -d /etc/zabbix/ssl
+openssl rand -hex 32 > /etc/zabbix/ssl/proxy-lab-01.psk
+chown root:zabbix /etc/zabbix/ssl/proxy-lab-01.psk
+chmod 0640 /etc/zabbix/ssl/proxy-lab-01.psk
+cat /etc/zabbix/ssl/proxy-lab-01.psk
+```
+
+Записать значения:
+
+```text
+PSK identity: proxy-lab-01-psk
+PSK value:
+PSK file: /etc/zabbix/ssl/proxy-lab-01.psk
+```
+
+Проверить формат:
+
+```bash
+grep -Eq '^[0-9a-fA-F]{64}$' /etc/zabbix/ssl/proxy-lab-01.psk && echo OK
+ls -l /etc/zabbix/ssl/proxy-lab-01.psk
+```
+
+Ожидаемый результат:
+
+- `OK`;
+- файл доступен группе `zabbix`;
+- в файле только PSK value, без identity и без двоеточия.
+
+### Шаг 15. Настроить `zabbix_proxy.conf` для PSK
+
+На `zbx-proxy` открыть:
+
+```bash
+vim /etc/zabbix/zabbix_proxy.conf
+```
+
+Проверить, что базовые параметры proxy уже правильные:
+
+```ini
+Hostname=proxy-lab-01
+Server=192.168.56.10
+ProxyMode=0
+```
+
+`Server` заменить на IP вашего `zbx-server`, если стенд выдан с другим адресом.
+
+Добавить PSK-параметры:
+
+```ini
+TLSConnect=psk
+TLSPSKIdentity=proxy-lab-01-psk
+TLSPSKFile=/etc/zabbix/ssl/proxy-lab-01.psk
+```
+
+Если раньше выполнялся вариант с сертификатами, закомментировать certificate-поля:
+
+```ini
+# TLSConnect=cert
+# TLSAccept=cert
+# TLSCAFile=/etc/zabbix/ssl/rootCA.crt
+# TLSCertFile=/etc/zabbix/ssl/proxy.crt
+# TLSKeyFile=/etc/zabbix/ssl/proxy.key
+# TLSServerCertIssuer=Zabbix Lab Root CA
+# TLSServerCertSubject=zbx-server.lab.local
+```
+
+Пример можно посмотреть в файле:
+
+```bash
+cat files/zabbix_proxy_psk.conf.lab.example
+```
+
+Если вы не в каталоге лабораторной:
+
+```bash
+cat lab_repo/labs/02-1-tls/files/zabbix_proxy_psk.conf.lab.example
+```
+
+Проверить итоговые параметры:
+
+```bash
+grep -E '^(Hostname|Server|ProxyMode|TLSConnect|TLSAccept|TLSPSKIdentity|TLSPSKFile|TLSCAFile|TLSCertFile|TLSKeyFile)=' /etc/zabbix/zabbix_proxy.conf
+```
+
+Ожидаемый результат для PSK:
+
+```text
+Hostname=proxy-lab-01
+Server=192.168.56.10
+ProxyMode=0
+TLSConnect=psk
+TLSPSKIdentity=proxy-lab-01-psk
+TLSPSKFile=/etc/zabbix/ssl/proxy-lab-01.psk
+```
+
+### Шаг 16. Настроить encryption в Zabbix UI
+
+В Zabbix UI открыть:
+
+```text
+Administration -> Proxies -> proxy-lab-01
+```
+
+Открыть вкладку или блок:
+
+```text
+Encryption
+```
+
+Поля для active proxy:
+
+- `Connections from proxy`: выбрать `PSK`
+- `PSK identity`: `proxy-lab-01-psk`
+- `PSK`: вставить содержимое `/etc/zabbix/ssl/proxy-lab-01.psk`
+
+Если в форме есть поле `Connections to proxy`, для active proxy его можно оставить без PSK, если server не подключается к proxy как к passive proxy. Если proxy используется как passive proxy, тогда выбрать `PSK` также для `Connections to proxy` и на proxy добавить `TLSAccept=psk`.
+
+Сохранить:
+
+```text
+Update
+```
+
+### Шаг 17. Обновить config cache и перезапустить proxy
+
+После изменения encryption-полей в UI сервер должен перечитать конфигурацию proxy из базы. Это убирает ожидание планового обновления cache и сразу применяет PSK-параметры.
+
+На `zbx-server`:
+
+```bash
+zabbix_server -R config_cache_reload
+tail -n 100 /var/log/zabbix/zabbix_server.log
+```
+
+Если runtime command недоступна, перезапустить server:
+
+```bash
+systemctl restart zabbix-server
+systemctl status zabbix-server --no-pager
+tail -n 100 /var/log/zabbix/zabbix_server.log
+```
+
+На `zbx-proxy`:
+
+```bash
+systemctl restart zabbix-proxy
+systemctl status zabbix-proxy --no-pager
+tail -n 100 /var/log/zabbix/zabbix_proxy.log
+```
+
+Повторно проверить лог на `zbx-server`:
+
+```bash
+tail -n 100 /var/log/zabbix/zabbix_server.log
+```
+
+Ожидаемый результат:
+
+- proxy подключается к server;
+- нет ошибок `TLS handshake`;
+- нет ошибок `invalid PSK identity`;
+- нет ошибок `invalid PSK`;
+- `Last seen` у proxy обновляется.
+
+### Шаг 18. Диагностика PSK
+
+На `zbx-proxy` проверить:
+
+```bash
+cat /etc/zabbix/ssl/proxy-lab-01.psk
+grep -E '^(TLSConnect|TLSPSKIdentity|TLSPSKFile)=' /etc/zabbix/zabbix_proxy.conf
+ls -l /etc/zabbix/ssl/proxy-lab-01.psk
+```
+
+В Zabbix UI проверить:
+
+```text
+Administration -> Proxies -> proxy-lab-01 -> Encryption
+```
+
+Должно совпадать:
+
+```text
+TLSPSKIdentity в proxy config = PSK identity в UI
+PSK value в файле proxy = PSK value в UI
+```
+
+Типовые ошибки:
+
+- в UI вставили identity вместо PSK value;
+- в PSK-файле есть `identity:value`, а должен быть только `value`;
+- PSK value содержит пробелы или переносы внутри строки;
+- `Hostname` в proxy config не совпадает с proxy name в UI;
+- proxy не получил обновленную конфигурацию после изменения UI;
+- `Server=<IP_ZBX_SERVER>` указывает не на тот server.
+
 ## Итоговый отчет
 
 ```text
@@ -345,6 +565,9 @@ Proxy cert subject:
 Server config TLS fields:
 Proxy config TLS fields:
 UI encryption fields:
+PSK identity:
+PSK file:
+PSK mode used: yes/no
 HTTPS check:
 Proxy Last seen after TLS:
 Errors:

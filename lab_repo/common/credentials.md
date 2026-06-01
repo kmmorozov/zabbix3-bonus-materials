@@ -87,3 +87,13 @@
 | `rootCA.key` | без passphrase |
 | `server.key` | без passphrase |
 | `proxy.key` | без passphrase |
+
+## Zabbix server-proxy PSK
+
+| Параметр | Значение |
+| --- | --- |
+| PSK identity | `proxy-lab-01-psk` |
+| PSK file on `zbx-proxy` | `/etc/zabbix/ssl/proxy-lab-01.psk` |
+| PSK value | генерируется командой `openssl rand -hex 32` |
+| Proxy config | `TLSConnect=psk` |
+| UI field | `Connections from proxy = PSK` |
