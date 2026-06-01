@@ -1,0 +1,13 @@
+# snmptrapd configuration for laboratory 03-2.
+# Install to /etc/snmp/snmptrapd.conf on zbx-proxy.
+# This relaxed configuration is for an isolated lab only.
+
+# Disable strict authorization checks.
+# Do not use this in production.
+disableAuthorization yes
+
+# Allow community "public" to be logged and passed to traphandle.
+authCommunity log,execute,net public
+
+# Send all incoming traps to the Zabbix-format handler.
+traphandle default /usr/local/bin/zabbix-trap-append.sh

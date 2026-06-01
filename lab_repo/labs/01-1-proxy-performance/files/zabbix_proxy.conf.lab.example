@@ -1,0 +1,42 @@
+# Example Zabbix Proxy configuration for laboratory 01-1.
+# Copy values into /etc/zabbix/zabbix_proxy.conf on zbx-proxy.
+# This is an active proxy with local SQLite storage.
+
+# Must exactly match the proxy name created in Zabbix UI.
+Hostname=proxy-lab-01
+
+# Central Zabbix Server IP address.
+Server=192.168.56.10
+
+# 0 = active proxy. The proxy connects to the server.
+ProxyMode=0
+
+# SQLite database file used by the proxy in the lab.
+DBName=/var/lib/zabbix/zabbix_proxy.db
+
+# Main proxy log file.
+LogFile=/var/log/zabbix/zabbix_proxy.log
+
+# How often active proxy requests configuration from server, in seconds.
+ProxyConfigFrequency=60
+
+# How many hours proxy stores data while server is unavailable.
+ProxyOfflineBuffer=12
+
+# Poller processes for passive checks such as agent passive, SNMP, simple checks.
+StartPollers=5
+
+# Trapper processes for active agent data and zabbix_sender data.
+StartTrappers=5
+
+# ICMP pinger processes.
+StartPingers=2
+
+# Discovery worker processes.
+StartDiscoverers=2
+
+# Configuration cache for proxy.
+CacheSize=64M
+
+# History cache before data is sent to Zabbix Server.
+HistoryCacheSize=32M

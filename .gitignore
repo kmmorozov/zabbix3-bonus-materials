@@ -1,0 +1,6 @@
+# Keep this repository scoped to lab materials only.
+*
+
+!.gitignore
+!lab_repo/
+!lab_repo/**
