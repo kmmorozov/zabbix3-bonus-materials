@@ -9,6 +9,7 @@
 - `common/stand.md` - общая схема стенда, адреса, учетные данные и правила выполнения.
 - `common/stand_settings.md` - где менять IP, proxy, agent, SNMP и trap-настройки под выданный стенд.
 - `common/credentials.md` - сводный файл логинов, паролей, SNMP credentials и API-переменных.
+- `common/snmp_explained.md` - пояснение SNMP: polling, traps, MIB/OID, SNMPv3, proxy и диагностика.
 - `common/mib_reference.md` - справочник по MIB/OID для стенда и 10 часто встречающихся вендоров.
 - `labs/01-1-proxy-performance/README.md` - настройка Zabbix Proxy, перевод hosts через proxy, расчет нагрузки.
 - `labs/01-2-timescaledb/README.md` - включение TimescaleDB для Zabbix Server.
