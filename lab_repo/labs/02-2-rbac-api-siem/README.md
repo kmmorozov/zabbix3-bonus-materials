@@ -363,8 +363,7 @@ export ZABBIX_TOKEN='<token>'
 Выполнить:
 
 ```bash
-curl -sS -H "Authorization: Bearer ${ZABBIX_TOKEN}" \
-  -H "Content-Type: application/json" \
+curl -sS -k -L -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"apiinfo.version","params":{},"id":1}' \
   "${ZABBIX_URL}/api_jsonrpc.php"
 ```
