@@ -381,7 +381,7 @@ curl -sS -k -L -H "Content-Type: application/json" \
 Выполнить:
 
 ```bash
-curl -sS -H "Authorization: Bearer ${ZABBIX_TOKEN}" \
+curl -sS  -k -L  -H "Authorization: Bearer ${ZABBIX_TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"host.get","params":{"output":["host","name"],"selectGroups":["name"]},"id":2}' \
   "${ZABBIX_URL}/api_jsonrpc.php"
